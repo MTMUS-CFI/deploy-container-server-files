@@ -916,9 +916,13 @@ When DNS for `myapp.example.com` points to `<server-ip>`:
    systemctl --user restart myapp.service
    ```
 
-Caddy auto-provisions a Let's Encrypt cert via HTTP-01 (port 80 must
-remain reachable from the public internet). For an internal-only
-domain, swap to `tls internal`.
+TLS here is a manual cert from IT, not Let's Encrypt: the hostname is an
+internal FQDN that resolves to a private IP, so ACME can't reach it from
+the public internet. Get the cert + key from IT, drop them in
+`~/deploy/caddy/certs`, and point `tls` at them in the phase-2 block. The
+shared `:80` block already redirects the whole internal wildcard domain
+http->https, so there is nothing to add there. (For an internal-only host
+with no IT cert, use `tls internal` and install Caddy's root CA on clients.)
 
 Then release the site port so another app can use it: remove its
 `PublishPort=` line from Caddy's Quadlet (`daemon-reload` + restart
